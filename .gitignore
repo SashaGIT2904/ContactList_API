@@ -90,4 +90,6 @@ dist/*
 !.gitkeep
 !.htaccess
 !.eslintrc
+!.eslintrc.cjs
+!.env.example
 .now
