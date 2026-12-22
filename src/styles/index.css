@@ -34,7 +34,7 @@ body {
 .list-group { list-style: none; margin: 0; padding: 0; }
 .list-group-item {
   background: var(--card);
-  padding: 1rem 0;
+  padding: 1rem;
   border-top: 1px solid var(--line);
   transition: background .15s ease, transform .08s ease;
 }
@@ -137,4 +137,17 @@ img { display: block; }
 @media (max-width: 576px) {
   .gap-3 { gap: .75rem; }
   .card-body { padding: 1rem; }
+}
+
+/* Avatar con iniciales */
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #e7eefb;
+  color: #174ea6;
+  font-weight: 600;
 }

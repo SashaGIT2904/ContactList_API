@@ -7,7 +7,7 @@ import { getContacts, deleteContact } from "../api.js";
 const Contact = () => {
   // Estados de contacto, cargando y error
   const [contactos, setContactos] = useState([]);
-  const [cargando, setCargando] = useState(false);
+  const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
@@ -19,7 +19,7 @@ const Contact = () => {
       const list = await getContacts();
       setContactos(list);
     } catch (e) {
-      setError(e.message || "Error al cargar contactos");
+      setError(e.message || "Contacts could not be loaded");
     } finally {
       setCargando(false);
     }
@@ -28,12 +28,12 @@ const Contact = () => {
   //Funcion que borra un contacto
   const onDelete = async (id) => {
     if (!id) return;
-    if (!window.confirm("¿Seguro que quieres borrar este contacto?")) return;
+    if (!window.confirm("Delete this contact?")) return;
     try {
       await deleteContact(id); // DELETE
       await cargar(); // vuelvo a obtener la lista
     } catch (e) {
-      setError(e.message || "Error al borrar");
+      setError(e.message || "The contact could not be deleted");
     }
   };
 
@@ -54,20 +54,20 @@ const Contact = () => {
         <div className="row justify-content-center">
           <div className="col-12 col-md-10 col-lg-8">
             <div className="d-flex justify-content-between align-items-center mb-3">
-              <h1 className="h4 m-0">📇 Contactos</h1>
+              <h1 className="h4 m-0">Contacts</h1>
               {/* Botón para ir a la pantalla de edición */}
               <Link to="/new" className="btn btn-success">
-                Add new contact
+                Add contact
               </Link>
             </div>
-            {error && <div className="alert alert-danger py-2">{error}</div>}
-            {cargando && <div className="alert alert-info py-2">Cargando…</div>}
+            {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}
+            {cargando && <div className="alert alert-info py-2">Loading…</div>}
 
             {/* Lista de contactos (ContactCard encapsula avatar/datos/botones) */}
             <ul className="list-group list-group-flush mb-4">
               {contactos.map((c) => (
                 <ContactCard
-                  key={c.id ?? `${c.full_name}-${c.email}`}
+                  key={c.id}
                   contact={c}
                   onEdit={onEdit}
                   onDelete={onDelete}
@@ -75,9 +75,9 @@ const Contact = () => {
               ))}
 
               {/* Mensaje cuando no hay datos */}
-              {!cargando && contactos.length === 0 && (
+              {!cargando && !error && contactos.length === 0 && (
                 <li className="list-group-item px-0 text-muted">
-                  No hay contactos todavía.
+                  No contacts yet.
                 </li>
               )}
             </ul>

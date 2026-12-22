@@ -1,7 +1,8 @@
 // Página que sirve para agregar o editar contactos
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams, Link } from "react-router-dom";
-import { getContacts, upsertContact } from "../api.js";
+import { getContacts, saveContact } from "../api.js";
+import { validateContact } from "../validation.js";
 
 // Empty form sirve para resetear el formulario
 const emptyForm = { full_name: "", email: "", phone: "", address: "" };
@@ -32,16 +33,10 @@ const AddContact = () => {
         try {
           const list = await getContacts();
           const c = list.find((x) => String(x.id) === String(id));
-          if (c) {
-            setForm({
-              full_name: c.full_name || "",
-              email: c.email || "",
-              phone: c.phone || "",
-              address: c.address || "",
-            });
-          }
+          if (c) setForm(c);
+          else setError("This contact does not exist.");
         } catch (e) {
-          setError(e.message || "No se pudo cargar el contacto");
+          setError(e.message || "The contact could not be loaded");
         }
       }
     };
@@ -63,20 +58,13 @@ const AddContact = () => {
 
     try {
       
-      const existentes = await getContacts();
-      const yaExiste = existentes.some(
-        (contacto) =>
-          (contacto.email || "").toLowerCase() ===
-            (form.email || "").trim().toLowerCase() &&
-          String(contacto.id) !== String(id || "")
-      );
-      if (yaExiste)
-        throw new Error("Ya existe un contacto con ese email en esta agenda.");
+      const problem = validateContact(form, await getContacts(), id);
+      if (problem) throw new Error(problem);
 
-      await upsertContact(form, id);
+      await saveContact(form, id);
       navigate("/");
     } catch (e) {
-      setError(e.message || "No se pudo guardar");
+      setError(e.message || "The contact could not be saved");
     } finally {
       setEnviando(false);
     }
@@ -96,13 +84,14 @@ const AddContact = () => {
 
                 {/* Mensaje de error si algo falla */}
                 {error && (
-                  <div className="alert alert-danger py-2">{error}</div>
+                  <div className="alert alert-danger py-2" role="alert">{error}</div>
                 )}
 
                 <form onSubmit={onSubmit} noValidate>
                   <div className="mb-3">
-                    <label className="form-label">Full Name</label>
+                    <label className="form-label" htmlFor="full_name">Full Name</label>
                     <input
+                      id="full_name"
                       name="full_name"
                       className="form-control"
                       value={form.full_name}
@@ -113,39 +102,40 @@ const AddContact = () => {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label">Email</label>
+                    <label className="form-label" htmlFor="email">Email</label>
                     <input
+                      id="email"
                       name="email"
                       type="email"
                       className="form-control"
                       value={form.email}
                       onChange={onChange}
-                      placeholder="ada@ejemplo.com"
+                      placeholder="ada@example.com"
                       required
                     />
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label">Phone</label>
+                    <label className="form-label" htmlFor="phone">Phone</label>
                     <input
+                      id="phone"
                       name="phone"
                       className="form-control"
                       value={form.phone}
                       onChange={onChange}
                       placeholder="+34 600 123 123"
-                      required
                     />
                   </div>
 
                   <div className="mb-4">
-                    <label className="form-label">Address</label>
+                    <label className="form-label" htmlFor="address">Address</label>
                     <input
+                      id="address"
                       name="address"
                       className="form-control"
                       value={form.address}
                       onChange={onChange}
-                      placeholder="Calle Falsa 123, Madrid"
-                      required
+                      placeholder="12 Example Street, Girona"
                     />
                   </div>
 
@@ -155,12 +145,12 @@ const AddContact = () => {
                     className="btn btn-primary w-100"
                     disabled={enviando}
                   >
-                    {enviando ? "Saving…" : "save"}
+                    {enviando ? "Saving…" : "Save"}
                   </button>
 
                   {/* Enlace para volver a la lista de contactos */}
                   <div className="mt-2 text-center">
-                    <Link to="/">or get back to contacts</Link>
+                    <Link to="/">Back to contacts</Link>
                   </div>
                 </form>
               </div>
